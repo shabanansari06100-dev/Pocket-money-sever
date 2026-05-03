@@ -1,0 +1,276 @@
+<!DOCTYPE html>  <html lang="hi">  
+<head>  
+    <meta charset="UTF-8">  
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">  
+    <title>Shaban's Pocket Money Saver</title>  
+    <style>  
+        * {  
+            margin: 0;  
+            padding: 0;  
+            box-sizing: border-box;  
+        }  body {  
+        font-family: 'Arial', sans-serif;  
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);  
+        min-height: 100vh;  
+        padding: 20px;  
+    }  
+
+    .container {  
+        max-width: 400px;  
+        margin: 0 auto;  
+        background: white;  
+        border-radius: 20px;  
+        box-shadow: 0 20px 40px rgba(0,0,0,0.1);  
+        overflow: hidden;  
+    }  
+
+    .welcome {  
+        background: linear-gradient(45deg, #ff6b6b, #feca57);  
+        color: white;  
+        text-align: center;  
+        padding: 30px;  
+    }  
+
+    .welcome h1 {  
+        font-size: 24px;  
+        margin-bottom: 10px;  
+    }  
+
+    .balance-card {  
+        background: #4ecdc4;  
+        color: white;  
+        padding: 25px;  
+        text-align: center;  
+    }  
+
+    .balance {  
+        font-size: 36px;  
+        font-weight: bold;  
+        margin-bottom: 5px;  
+    }  
+
+    .daily-task {  
+        background: #ffeaa7;  
+        padding: 20px;  
+        text-align: center;  
+        border-bottom: 3px solid #fdcb6e;  
+    }  
+
+    .task-text {  
+        font-size: 18px;  
+        font-weight: bold;  
+        color: #2d3436;  
+    }  
+
+    .input-section {  
+        padding: 25px;  
+    }  
+
+    .input-group {  
+        margin-bottom: 20px;  
+    }  
+
+    label {  
+        display: block;  
+        margin-bottom: 8px;  
+        font-weight: bold;  
+        color: #2d3436;  
+    }  
+
+    input {  
+        width: 100%;  
+        padding: 15px;  
+        border: 2px solid #ddd;  
+        border-radius: 10px;  
+        font-size: 16px;  
+        transition: border-color 0.3s;  
+    }  
+
+    input:focus {  
+        outline: none;  
+        border-color: #667eea;  
+    }  
+
+    .btn {  
+        width: 100%;  
+        padding: 15px;  
+        background: linear-gradient(45deg, #a8e6cf, #ffd93d);  
+        color: #2d3436;  
+        border: none;  
+        border-radius: 10px;  
+        font-size: 18px;  
+        font-weight: bold;  
+        cursor: pointer;  
+        transition: transform 0.2s;  
+    }  
+
+    .btn:hover {  
+        transform: translateY(-2px);  
+    }  
+
+    .history {  
+        padding: 20px;  
+        max-height: 300px;  
+        overflow-y: auto;  
+    }  
+
+    .history-item {  
+        background: #f8f9fa;  
+        padding: 15px;  
+        margin-bottom: 10px;  
+        border-radius: 10px;  
+        border-left: 4px solid #667eea;  
+    }  
+
+    .date {  
+        font-size: 12px;  
+        color: #636e72;  
+        margin-bottom: 5px;  
+    }  
+
+    .amount {  
+        font-size: 20px;  
+        font-weight: bold;  
+        color: #00b894;  
+    }  
+
+    .task {  
+        color: #636e72;  
+        font-size: 14px;  
+    }  
+</style>
+
+</head>  
+<body>  
+    <div class="container">  
+        <div class="welcome">  
+            <h1>🌟 Shaban Ansari 🌟</h1>  
+            <p>Pocket Money Saver</p>  
+        </div>  <div class="balance-card">  
+        <div class="balance" id="totalBalance">₹ 0</div>  
+        <div>Total Saved</div>  
+    </div>  
+
+    <div class="daily-task">  
+        <div class="task-text" id="dailyTask">📚 Aaj ka Task: 30 minutes padhai karo!</div>  
+    </div>  
+
+    <div class="input-section">  
+        <div class="input-group">  
+            <label>💰 Aaj kitna save kiya?</label>  
+            <input type="number" id="amount" placeholder="₹ 50" min="0">  
+        </div>  
+        <div class="input-group">  
+            <label>✅ Task complete kiya?</label>  
+            <input type="text" id="taskDone" placeholder="Task ka naam likho">  
+        </div>  
+        <button class="btn" onclick="saveMoney()">💾 Save Karo!</button>  
+    </div>  
+
+    <div class="history">  
+        <h3 style="margin-bottom: 15px; color: #2d3436;">📋 Saving History</h3>  
+        <div id="historyList"></div>  
+    </div>  
+</div>  
+
+<script>  
+    let totalBalance = localStorage.getItem('shabanBalance') ?   
+        parseFloat(localStorage.getItem('shabanBalance')) : 0;  
+    let history = JSON.parse(localStorage.getItem('shabanHistory')) || [];  
+
+    // Daily tasks array  
+    const dailyTasks = [  
+        "📚 30 minutes padhai karo!",  
+        "🏃‍♂️ 15 minutes walk karo!",  
+        "🧹 Room saaf karo!",  
+        "💧 8 glass paani piyo!",  
+        "📖 10 pages book padho!",  
+        "🥗 Healthy khana khao!",  
+        "🧘‍♂️ 10 minutes meditation!",  
+        "✏️ Homework complete karo!"  
+    ];  
+
+    // Update balance display  
+    function updateBalance() {  
+        document.getElementById('totalBalance').textContent = `₹ ${totalBalance.toFixed(2)}`;  
+        localStorage.setItem('shabanBalance', totalBalance);  
+    }  
+
+    // Generate random daily task  
+    function getDailyTask() {  
+        const randomIndex = Math.floor(Math.random() * dailyTasks.length);  
+        document.getElementById('dailyTask').textContent = dailyTasks[randomIndex];  
+    }  
+
+    // Save money function  
+    function saveMoney() {  
+        const amount = parseFloat(document.getElementById('amount').value);  
+        const taskDone = document.getElementById('taskDone').value;  
+
+        if (amount && amount > 0) {  
+            totalBalance += amount;  
+            const now = new Date();  
+            const entry = {  
+                amount: amount,  
+                task: taskDone || 'Daily saving',  
+                date: now.toLocaleDateString('hi-IN'),  
+                time: now.toLocaleTimeString('hi-IN')  
+            };  
+
+            history.unshift(entry);  
+            if (history.length > 50) history = history.slice(0, 50); // Keep last 50 entries  
+
+            localStorage.setItem('shabanHistory', JSON.stringify(history));  
+            updateBalance();  
+            updateHistory();  
+              
+            // Reset inputs  
+            document.getElementById('amount').value = '';  
+            document.getElementById('taskDone').value = '';  
+              
+            alert('✅ Saving successful! Great job Shaban! 💪');  
+        } else {  
+            alert('❌ Please enter valid amount!');  
+        }  
+    }  
+
+    // Update history display  
+    function updateHistory() {  
+        const historyList = document.getElementById('historyList');  
+        if (history.length === 0) {  
+            historyList.innerHTML = '<p style="text-align:center; color:#636e72;">Koi saving nahi hai abhi! Pehli saving karo! 🚀</p>';  
+            return;  
+        }  
+
+        historyList.innerHTML = history.map(entry => `  
+            <div class="history-item">  
+                <div class="date">${entry.date} | ${entry.time}</div>  
+                <div class="amount">+₹ ${entry.amount}</div>  
+                <div class="task">${entry.task}</div>  
+            </div>  
+        `).join('');  
+    }  
+
+    // Initialize app  
+    updateBalance();  
+    getDailyTask();  
+    updateHistory();  
+
+    // Enter key support  
+    document.addEventListener('keypress', function(e) {  
+        if (e.key === 'Enter') {  
+            saveMoney();  
+        }  
+    });  
+
+    // Auto generate new task daily  
+    const lastTaskDate = localStorage.getItem('lastTaskDate');  
+    const today = new Date().toDateString();  
+    if (lastTaskDate !== today) {  
+        getDailyTask();  
+        localStorage.setItem('lastTaskDate', today);  
+    }  
+</script>
+
+</body>  
+</html>
